@@ -23,6 +23,9 @@ importers:
       '@amrit-brain/shared':
         specifier: workspace:*
         version: link:../packages/shared
+      '@amrit-brain/vector-search':
+        specifier: workspace:*
+        version: link:../packages/vector-search
 
   packages/github-mcp:
     dependencies:
