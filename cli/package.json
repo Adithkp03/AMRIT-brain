@@ -1,0 +1,25 @@
+{
+  "name": "@amrit-brain/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "amrit-brain": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test",
+    "test:repo-loader": "node dist/index.js repo-loader-test",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "dependencies": {
+    "@amrit-brain/github-mcp": "workspace:*",
+    "@amrit-brain/shared": "workspace:*"
+  }
+}
