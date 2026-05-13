@@ -16,6 +16,8 @@
     "test": "node --test",
     "test:repo-loader": "node dist/index.js repo-loader-test",
     "test:chunk": "node dist/index.js chunk-test",
+    "test:index": "node dist/index.js index",
+    "test:ask": "node dist/index.js ask",
     "lint": "tsc -p tsconfig.json --noEmit",
     "dev": "tsc -p tsconfig.json --watch"
   },
