@@ -6,6 +6,7 @@ import {
   type Collection,
   Schema,
   VectorIndexConfig,
+  type Where,
 } from "chromadb";
 import { embedIndexedChunks, embedQuery, type EmbeddingServiceOptions } from "./embeddingService.js";
 import { spawnChromaRun, waitForChromaServer } from "./chromaProcess.js";
@@ -246,6 +247,8 @@ export async function indexChunks(
 export interface SearchChunksOptions extends EmbeddingServiceOptions {
   /** Filter by chunk repoName metadata. */
   repoName?: string;
+  /** Filter by chunk moduleType (OR semantics when multiple). */
+  moduleTypes?: ModuleType[];
   /** Preview length for returned hits. */
   previewChars?: number;
   /** When false, skip post-retrieval reranking (Chroma order, similarity only). Default true. */
@@ -256,6 +259,34 @@ export interface SearchChunksOptions extends EmbeddingServiceOptions {
   rerankWeights?: Partial<RerankWeights>;
   /** Verbose per-hit rerank diagnostics. */
   debugRerank?: boolean;
+}
+
+function buildSearchWhere(
+  repoName?: string,
+  moduleTypes?: ModuleType[],
+): Where | undefined {
+  const parts: Where[] = [];
+  const r = repoName?.trim();
+  if (r) {
+    parts.push({ repoName: r });
+  }
+  if (moduleTypes !== undefined && moduleTypes.length > 0) {
+    if (moduleTypes.length === 1) {
+      const only = moduleTypes[0];
+      if (only) {
+        parts.push({ moduleType: only });
+      }
+    } else {
+      parts.push({ moduleType: { $in: [...moduleTypes] } });
+    }
+  }
+  if (parts.length === 0) {
+    return undefined;
+  }
+  if (parts.length === 1) {
+    return parts[0];
+  }
+  return { $and: parts };
 }
 
 /**
@@ -275,10 +306,7 @@ export async function searchChunks(
   log(`Query embedded in ${embedMs} ms; querying Chroma (topK=${topK})…`);
 
   const q1 = Date.now();
-  const where =
-    options?.repoName !== undefined && options.repoName.length > 0
-      ? { repoName: options.repoName }
-      : undefined;
+  const where = buildSearchWhere(options?.repoName, options?.moduleTypes);
 
   const rerankEnabled = options?.rerank !== false;
   const rw = mergeRerankWeights(options?.rerankWeights);

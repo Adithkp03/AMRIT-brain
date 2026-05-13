@@ -30,5 +30,9 @@ export { rerankVectorSearchHits } from "./reranking/rerankHits.js";
 export type { RerankVectorSearchHitsOptions } from "./reranking/rerankHits.js";
 export { DEFAULT_RERANK_WEIGHTS, mergeRerankWeights } from "./reranking/rerankWeights.js";
 export type { RerankWeights } from "./reranking/rerankWeights.js";
-export { detectQueryIntent } from "./reranking/queryIntent.js";
-export type { QueryIntent } from "./reranking/queryIntent.js";
+export { searchSemanticCodebase } from "./retrievalAdapter.js";
+export type {
+  SemanticSearchConnectConfig,
+  SemanticSearchHit,
+  SemanticSearchRequest,
+} from "./retrievalAdapter.js";
