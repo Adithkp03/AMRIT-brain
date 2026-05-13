@@ -2,47 +2,105 @@
 
 Use these with the **amrit-brain** MCP server after `pnpm run build` in `packages/mcp-server`, Chroma running, and `AMRIT_CHROMADB_PATH` set.
 
+Each **MCP arguments** block is the JSON object passed to that tool in MCP Inspector (tool name + arguments).
+
+**Further reading:** [examples/](./examples/) for representative response shapes.
+
+---
+
+## Quick index
+
+| Tool | Jump |
+|------|------|
+| `semantic_search` | [Semantic search](#semantic_search) |
+| `explain_architecture` | [Explain architecture](#explain_architecture) |
+| `trace_workflow` | [Trace workflow](#trace_workflow) |
+| `find_endpoints` | [Find endpoints](#find_endpoints) |
+| Debugging | [Debugging toggles](#debugging-toggles) |
+
 ---
 
 ## `semantic_search`
 
-### Query: “How does JWT validation work?”
+### MCP arguments — JWT / auth
+
+```json
+{
+  "query": "How does JWT validation work?",
+  "topK": 12,
+  "rerank": true
+}
+```
+
+### MCP arguments — domain validation
+
+```json
+{
+  "query": "How does immunization validation work?",
+  "topK": 12,
+  "rerank": true
+}
+```
+
+### MCP arguments — narrow to auth + utility
+
+```json
+{
+  "query": "Where is the authorization filter chain configured?",
+  "topK": 10,
+  "rerank": true,
+  "moduleFilter": ["auth", "utility", "config"]
+}
+```
 
 | Aspect | Expected |
-|--------|-----------|
-| **Behavior** | Returns top reranked chunks mentioning JWT, security, validation, filters. |
-| **Retrieval** | High recall on auth + validation language; `moduleFilter` optional to narrow. |
-| **Intelligence** | Demonstrates **semantic neighborhood** over the index—not curated architecture. |
+|--------|----------|
+| **Behavior** | Top reranked chunks for the natural-language query. |
+| **Retrieval** | Same vector pipeline as other tools; optional `moduleFilter` to narrow. |
+| **Intelligence** | **Semantic neighborhood** over the index—not a curated architecture view. |
 
-### Query: “How does immunization validation work?”
-
-| Aspect | Expected |
-|--------|-----------|
-| **Behavior** | Immunization + validation-related chunks (services, validators, configs). |
-| **Retrieval** | Reranking should float **service/validation**-typed chunks when present in index. |
-| **Intelligence** | Baseline **engineering search** before architecture/workflow tools. |
-
-**Example output shape:** see [examples/semantic_search.example.json](./examples/semantic_search.example.json).
+**Example output shape:** [examples/semantic_search.example.json](./examples/semantic_search.example.json).
 
 ---
 
 ## `explain_architecture`
 
-### Domain: `teleconsultation`
+### MCP arguments — teleconsultation
+
+```json
+{
+  "domain": "teleconsultation",
+  "topK": 14,
+  "rerank": true
+}
+```
+
+### MCP arguments — beneficiary registration
+
+```json
+{
+  "domain": "beneficiary registration",
+  "topK": 14,
+  "rerank": true
+}
+```
+
+### MCP arguments — with grouping debug
+
+```json
+{
+  "domain": "immunization",
+  "topK": 16,
+  "rerank": true,
+  "groupingDebug": true
+}
+```
 
 | Aspect | Expected |
-|--------|-----------|
+|--------|----------|
 | **Behavior** | `controllers`, `services`, `repositories`, `validations`, `supportingComponents` with previews. |
-| **Retrieval** | Architecture expansion + preset bias; same vector pipeline as `semantic_search`. |
-| **Intelligence** | **Repository vs service** split, **validation scoring**, optional **domain demotion** of unrelated neighbors. |
-
-### Domain: `beneficiary registration`
-
-| Aspect | Expected |
-|--------|-----------|
-| **Behavior** | Registrar-style controller + registration services surface when indexed. |
-| **Retrieval** | Enrichment terms from query expansion improve recall. |
-| **Intelligence** | Grouped **MVP architecture view** without LLM-generated prose. |
+| **Retrieval** | Architecture expansion + preset bias; same vector stack as `semantic_search`. |
+| **Intelligence** | Grouped **MVP architecture view**; with `groupingDebug`, payloads include grouping rationale fields where implemented. |
 
 **Example output:** [examples/explain_architecture.example.json](./examples/explain_architecture.example.json).
 
@@ -50,21 +108,54 @@ Use these with the **amrit-brain** MCP server after `pnpm run build` in `package
 
 ## `trace_workflow`
 
-### Workflow: `Trace beneficiary registration workflow`
+### MCP arguments — beneficiary registration
+
+```json
+{
+  "workflow": "beneficiary registration",
+  "topK": 20,
+  "rerank": true
+}
+```
+
+### MCP arguments — JWT validation chain
+
+```json
+{
+  "workflow": "jwt validation",
+  "topK": 20,
+  "rerank": true
+}
+```
+
+### MCP arguments — teleconsultation orchestration
+
+```json
+{
+  "workflow": "teleconsultation",
+  "topK": 20,
+  "rerank": true
+}
+```
+
+### MCP arguments — relationship inference diagnostics
+
+When `groupingDebug` is true, responses may include `relationshipInferenceDiagnostics` (`candidateRelationshipsEvaluated`, `relationshipsAccepted`, `relationshipsRejected`) for tuning preview-based edges.
+
+```json
+{
+  "workflow": "beneficiary registration",
+  "topK": 24,
+  "rerank": true,
+  "groupingDebug": true
+}
+```
 
 | Aspect | Expected |
-|--------|-----------|
-| **Behavior** | `workflowGraph` + `relationships` + `workflowPaths`. |
-| **Retrieval** | Workflow expansion + broader `WORKFLOW_PRESET`. |
-| **Intelligence** | **Evidence-weighted edges** and short **controller-led paths**. |
-
-### Workflow: `Trace JWT validation workflow`
-
-| Aspect | Expected |
-|--------|-----------|
-| **Behavior** | Filters, security utilities, validation components linked when previews co-reference types. |
-| **Retrieval** | JWT/security enrichment in `expandWorkflowQuery`. |
-| **Intelligence** | Shows **workflow-oriented** packaging of the same hits. |
+|--------|----------|
+| **Behavior** | `workflowGraph`, `relationships`, `workflowPaths`. |
+| **Retrieval** | Workflow expansion + workflow-oriented preset. |
+| **Intelligence** | Evidence-weighted edges and short controller-led paths when co-retrieved previews support inference. |
 
 **Example output:** [examples/trace_workflow.example.json](./examples/trace_workflow.example.json).
 
@@ -72,21 +163,56 @@ Use these with the **amrit-brain** MCP server after `pnpm run build` in `package
 
 ## `find_endpoints`
 
-### Domain: `teleconsultation`
+### MCP arguments — immunization (smoke test for endpoint extraction)
+
+```json
+{
+  "domain": "immunization",
+  "topK": 20,
+  "rerank": true
+}
+```
+
+### MCP arguments — teleconsultation
+
+```json
+{
+  "domain": "teleconsultation",
+  "topK": 16,
+  "rerank": true,
+  "includeWorkflowHints": true
+}
+```
+
+### MCP arguments — hints off (faster / smaller payload)
+
+```json
+{
+  "domain": "registrar api",
+  "topK": 16,
+  "rerank": true,
+  "includeWorkflowHints": false
+}
+```
+
+### MCP arguments — endpoint extraction diagnostics
+
+With `groupingDebug: true` (or `AMRIT_MCP_TIMING=1` in the server environment), responses may include `endpointExtractionDiagnostics` (`mappingAnnotationsDetected`, `handlerMethodsDetected`, `successfulEndpointExtractions`).
+
+```json
+{
+  "domain": "immunization",
+  "topK": 24,
+  "rerank": true,
+  "groupingDebug": true
+}
+```
 
 | Aspect | Expected |
-|--------|-----------|
+|--------|----------|
 | **Behavior** | Rows with `httpMethod`, `route`, `handlerMethod`, `controller`; optional `workflowHints`. |
-| **Retrieval** | Controller-biased `ENDPOINT_PRESET`; longer previews for annotations. |
-| **Intelligence** | **Preview regex** extraction—not guaranteed parity with runtime routing tables. |
-
-### Domain: `immunization`
-
-| Aspect | Expected |
-|--------|-----------|
-| **Behavior** | Immunization controller mappings if present in indexed previews. |
-| **Retrieval** | Same as above; depends on chunk containing `@*Mapping` text. |
-| **Intelligence** | Optional hints from **shared** grouping + relationship inference. |
+| **Retrieval** | Controller-biased endpoint preset; depends on chunk previews containing `@*Mapping` / `@RequestMapping` text. |
+| **Intelligence** | Preview heuristics—not guaranteed parity with runtime routing tables. |
 
 **Example output:** [examples/find_endpoints.example.json](./examples/find_endpoints.example.json).
 
@@ -96,8 +222,8 @@ Use these with the **amrit-brain** MCP server after `pnpm run build` in `package
 
 | Toggle | Effect |
 |--------|--------|
-| `groupingDebug: true` | Architecture-style tools emit `groupingReason` / `groupingDebug` payloads where implemented. |
-| `AMRIT_MCP_TIMING=1` | stderr lines: `semantic_retrieval_ms`, `workflow_graph_inference_ms`, `endpoint_extraction_ms`, etc. |
+| `groupingDebug: true` | `explain_architecture` / `trace_workflow`: richer grouping payloads. `trace_workflow`: `relationshipInferenceDiagnostics` when implemented. `find_endpoints`: `endpointExtractionDiagnostics` when implemented. |
+| `AMRIT_MCP_TIMING=1` | stderr timing lines (e.g. `semantic_retrieval_ms`, `workflow_graph_inference_ms`, `endpoint_extraction_ms`). Also enables `endpointExtractionDiagnostics` on `find_endpoints` without `groupingDebug`. |
 
 ---
 
@@ -108,6 +234,6 @@ Use these with the **amrit-brain** MCP server after `pnpm run build` in `package
 | `semantic_search` | Ranked evidence list |
 | `explain_architecture` | Grouped architecture buckets |
 | `trace_workflow` | Graph + relationships + paths |
-| `find_endpoints` | HTTP endpoint table (+ hints) |
+| `find_endpoints` | HTTP endpoint table (+ optional hints / diagnostics) |
 
-All are **retrieval-first** and **heuristic-interpreted**; validate critical paths in the IDE or tests.
+All tools are **retrieval-first** and **heuristic-interpreted**; validate critical paths in the IDE or tests against your indexed repository.

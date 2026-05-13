@@ -514,11 +514,6 @@ designed to help developers:
 
 ---
 
-# License
-
-MIT License
-
----
 
 # Acknowledgements
 
