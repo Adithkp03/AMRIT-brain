@@ -3,3 +3,10 @@ dist/
 coverage/
 *.tsbuildinfo
 .env
+node_modules/
+dist/
+.amrit/
+.amrit-test-chroma/
+chroma.sqlite3
+HF model cache
+.env
