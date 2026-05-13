@@ -6,6 +6,7 @@ import {
   type SemanticSearchHit,
   type SemanticSearchRequest,
 } from "@amrit-brain/vector-search";
+import { withMcpTiming } from "../mcpTiming.js";
 
 export type { SemanticSearchConnectConfig, SemanticSearchRequest } from "@amrit-brain/vector-search";
 
@@ -21,6 +22,7 @@ export type ResolveConnectResult =
  * - `AMRIT_CHROMADB_HOST` (default `127.0.0.1`), `AMRIT_CHROMADB_PORT` (default `8000`)
  * - `AMRIT_CHROMA_AUTO_START=1`: spawn `chroma run` if nothing listens (same as CLI auto-start)
  * - `AMRIT_MCP_DEBUG=1`: log vector-search diagnostics to stderr
+ * - `AMRIT_MCP_TIMING=1`: log semantic retrieval wall time (ms) to stderr
  */
 export function resolveSemanticSearchConnectFromEnv(): ResolveConnectResult {
   const chromaPersistPath = process.env.AMRIT_CHROMADB_PATH?.trim();
@@ -71,6 +73,21 @@ export function resolveSemanticSearchConnectFromEnv(): ResolveConnectResult {
   };
 }
 
+function formatRetrievalFailure(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const lower = raw.toLowerCase();
+  if (/econnrefused|connect.*refused|failed to connect/i.test(raw)) {
+    return `Chroma connection failed (${raw}). Ensure Chroma is running (e.g. \`chroma run\`) and AMRIT_CHROMADB_HOST / AMRIT_CHROMADB_PORT match your server.`;
+  }
+  if (/not found|does not exist|unknown collection|no such collection|404/i.test(lower)) {
+    return `Chroma collection not found or inaccessible: ${raw}. Check AMRIT_CHROMADB_COLLECTION or re-run \`amrit-brain index\` for this persist path.`;
+  }
+  if (/enoent|no such file|cannot find module/i.test(lower)) {
+    return `Index or path error: ${raw}. Verify AMRIT_CHROMADB_PATH points at an indexed Chroma directory.`;
+  }
+  return `Semantic retrieval failed: ${raw}`;
+}
+
 export async function executeSemanticSearch(
   input: SemanticSearchRequest,
 ): Promise<{ hits: SemanticSearchHit[] }> {
@@ -78,5 +95,11 @@ export async function executeSemanticSearch(
   if (!resolved.ok) {
     throw new Error(resolved.error);
   }
-  return searchSemanticCodebase(resolved.config, input);
+  return withMcpTiming("semantic_retrieval", async () => {
+    try {
+      return await searchSemanticCodebase(resolved.config, input);
+    } catch (e) {
+      throw new Error(formatRetrievalFailure(e));
+    }
+  });
 }

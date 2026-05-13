@@ -1,0 +1,20 @@
+{
+  "query": "How does JWT validation work?",
+  "topK": 8,
+  "rerank": true,
+  "hitCount": 8,
+  "hits": [
+    {
+      "chunkId": "chunk-example-001",
+      "repoName": "amrit-api",
+      "filepath": "src/main/java/com/example/security/JwtAuthenticationFilter.java",
+      "moduleType": "auth",
+      "chunkType": "code_method",
+      "similarity": 0.41,
+      "finalScore": 0.52,
+      "startLine": 42,
+      "endLine": 98,
+      "preview": "public void doFilterInternal(HttpServletRequest request, ... ) { String header = request.getHeader(\"Authorization\"); ..."
+    }
+  ]
+}

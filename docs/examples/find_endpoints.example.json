@@ -1,0 +1,32 @@
+{
+  "tool": "find_endpoints",
+  "domain": "teleconsultation",
+  "expandedRetrievalQuery": "teleconsultation architecture workflow controller service validation orchestration telemedicine specialist consultation remote consultation",
+  "retrieval": {
+    "topK": 12,
+    "rerank": true,
+    "moduleFilter": ["controller"]
+  },
+  "hitCount": 6,
+  "endpointCount": 2,
+  "endpoints": [
+    {
+      "controller": "TeleConsultationController",
+      "httpMethod": "POST",
+      "route": "/teleconsultation/create",
+      "handlerMethod": "createConsultation",
+      "workflowHints": [
+        "Linked service: TeleConsultationServiceImpl",
+        "Validation layer detected",
+        "Calls: TeleConsultationServiceImpl"
+      ]
+    },
+    {
+      "controller": "TeleConsultationController",
+      "httpMethod": "GET",
+      "route": "/teleconsultation/{id}",
+      "handlerMethod": "getConsultation",
+      "workflowHints": ["Linked service: TeleConsultationServiceImpl"]
+    }
+  ]
+}

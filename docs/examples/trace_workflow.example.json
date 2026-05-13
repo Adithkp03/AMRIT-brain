@@ -1,0 +1,30 @@
+{
+  "tool": "trace_workflow",
+  "workflow": "beneficiary registration",
+  "expandedRetrievalQuery": "beneficiary registration workflow orchestration handler endpoint interaction integration beneficiary registration onboarding registrar controller service validation repository",
+  "retrieval": {
+    "topK": 16,
+    "rerank": true,
+    "moduleFilter": ["controller", "service", "auth", "fhir", "utility", "config", "other"]
+  },
+  "hitCount": 14,
+  "workflowGraph": {
+    "entrypoints": [],
+    "services": [],
+    "validations": [],
+    "repositories": [],
+    "supportingComponents": []
+  },
+  "relationships": [
+    {
+      "from": "RegistrarController",
+      "to": "RegistrarServiceImpl",
+      "relationship": "controller_to_service",
+      "confidence": 0.95,
+      "reason": "aggregated:method_invocation+autowired_field+matching_type_name",
+      "evidence": ["method_invocation", "autowired_field", "matching_type_name"]
+    }
+  ],
+  "workflowPaths": [["RegistrarController", "RegistrarServiceImpl", "RegistrarRepoBenData"]],
+  "omittedLowSignalCount": 0
+}

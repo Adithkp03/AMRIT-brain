@@ -1,0 +1,29 @@
+{
+  "tool": "explain_architecture",
+  "domain": "teleconsultation",
+  "expandedRetrievalQuery": "teleconsultation architecture workflow controller service validation orchestration telemedicine specialist consultation remote consultation",
+  "retrieval": {
+    "topK": 11,
+    "rerank": true,
+    "moduleFilter": ["controller", "service", "auth", "fhir", "utility"]
+  },
+  "hitCount": 11,
+  "controllers": [
+    {
+      "chunkId": "c-ctrl-1",
+      "filepath": ".../TeleConsultationController.java",
+      "moduleType": "controller",
+      "chunkType": "code_method",
+      "similarity": 0.55,
+      "finalScore": 0.62,
+      "startLine": 1,
+      "endLine": 80,
+      "preview": "@RestController @RequestMapping(\"/teleconsultation\") public class TeleConsultationController { ..."
+    }
+  ],
+  "services": [],
+  "repositories": [],
+  "validations": [],
+  "supportingComponents": [],
+  "omittedLowSignalCount": 0
+}
